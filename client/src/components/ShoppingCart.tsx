@@ -6,6 +6,7 @@ import type { CartItem, Product } from "@shared/schema";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Separator } from "@/components/ui/separator";
+import { useAuth } from "@/hooks/useAuth";
 
 interface CartItemWithProduct extends CartItem {
   product: Product;
@@ -18,9 +19,11 @@ interface ShoppingCartProps {
 
 export function ShoppingCart({ isOpen, onClose }: ShoppingCartProps) {
   const { toast } = useToast();
+  const { isAuthenticated } = useAuth();
 
   const { data: cartItems = [], isLoading } = useQuery<CartItemWithProduct[]>({
     queryKey: ["/api/cart"],
+    enabled: isAuthenticated && isOpen,
   });
 
   const updateQuantityMutation = useMutation({
